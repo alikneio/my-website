@@ -12,6 +12,13 @@ function escapeHtml(s = '') {
     .replace(/>/g, '&gt;');
 }
 
+function formatOrderReply(text = '') {
+  return String(text)
+    .replace(/\\n/g, '\n')
+    .replace(/[ \t]+(?=(?:Email|E-mail|Password|Pass|Profile|User|Username|PIN|Expiry Date|Expiration Date|Expiry|Expiration|Valid Until|Valid Till|Expires At|End Date)\s*:)/gi, '\n')
+    .trim();
+}
+
 /**
  * يبعت تحديث حالة الطلب على تيليغرام للمستخدم (ولو موجود) للأدمن.
  * newStatus: Accepted / Rejected / Waiting ...
@@ -41,7 +48,9 @@ async function sendOrderStatusTelegram(orderId, newStatus, adminReplyFromRoute =
     const o = rows[0];
 
     // لو الإدمن عدّل الملاحظة بهالراوت ومش بعدّلت بعد بالـ SELECT
-    const rawReply  = (adminReplyFromRoute || o.admin_reply || '').replace(/\\n/g, '\n');
+  const rawReply = formatOrderReply(
+  adminReplyFromRoute || o.admin_reply || ''
+);
 
     const safeProduct = escapeHtml(o.productName || '');
     const safeDetails = escapeHtml(o.order_details || 'لا يوجد');
@@ -49,18 +58,24 @@ async function sendOrderStatusTelegram(orderId, newStatus, adminReplyFromRoute =
     const safeStatus  = escapeHtml(newStatus || '');
 
     // رسالة المستخدم
-    const userMsg = (
+  const userMsg = (
 `<b>📦 تم تحديث حالة طلبك!</b>
 
-🔢 <b>رقم الطلب:</b> ${o.id}
+🔢 <b>رقم الطلب:</b> #${o.id}
 🛍️ <b>المنتج:</b> ${safeProduct}
-📋 <b>التفاصيل:</b> ${safeDetails}
 📌 <b>الحالة الجديدة:</b> ${safeStatus}
-📝 <b>ملاحظة:</b> ${safeReply}
 
-🤖 شكراً لاستخدامك منصتنا 💖`
-    );
+━━━━━━━━━━━━━━━
 
+📝 <b>رد الإدارة:</b>
+
+${safeReply}
+
+━━━━━━━━━━━━━━━
+
+💙 شكراً لاستخدامك AK Cell
+🌐 https://akcell.store`
+);
     // رسالة الأدمن (اختياري)
     const adminMsg =
 `📝 <b>تحديث حالة طلب</b>

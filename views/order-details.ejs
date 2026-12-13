@@ -670,9 +670,9 @@
         }
       }
 
-  function setReplyUI(text) {
+ function setReplyUI(text) {
   const t = (text || '').toString()
-    .replace(/[ \t]+(?=(?:Email|E-mail|Password|Pass|Profile|User|Username|PIN|Expiry Date|Expiration Date|Expiry|Expiration|Valid Until)\s*:)/gi, '\n')
+    .replace(/[ \t]+(?=(?:Email|E-mail|Password|Pass|Profile|User|Username|PIN|Expiry Date|Expiration Date|Expiry|Expiration|Valid Until|Valid Till|Expires At|End Date)\s*:)/gi, '\n')
     .trim();
 
         if ($adminReplyBox) {
