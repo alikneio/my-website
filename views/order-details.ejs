@@ -113,14 +113,20 @@
       gap: 8px;
     }
 
-    .reply-text {
-      background: #f1f3f5;
-      border-radius: 10px;
-      padding: .75rem 1rem;
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+ .reply-text {
+  background: #f1f3f5;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #212529;
+}
 
     .btn-mini {
       border-radius: 10px;
@@ -664,8 +670,10 @@
         }
       }
 
-      function setReplyUI(text) {
-        const t = (text || '').toString().trim();
+  function setReplyUI(text) {
+  const t = (text || '').toString()
+    .replace(/[ \t]+(?=(?:Email|E-mail|Password|Pass|Profile|User|Username|PIN|Expiry Date|Expiration Date|Expiry|Expiration|Valid Until)\s*:)/gi, '\n')
+    .trim();
 
         if ($adminReplyBox) {
           $adminReplyBox.textContent = t;
