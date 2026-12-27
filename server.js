@@ -12908,51 +12908,252 @@ app.post('/admin/sql-subcategories', checkAdmin, async (req, res) => {
   }
 });
 
-app.post('/admin/update-balance', checkAdmin, (req, res) => {
-    const { userId, amount, operation } = req.body;
-    const parsedAmount = parseFloat(amount);
+app.post('/admin/update-balance', checkAdmin, async (req, res) => {
 
-    if (!userId || isNaN(parsedAmount) || parsedAmount <= 0) {
-        return res.status(400).send("❌ Invalid input");
+  const { userId: rawUserId, amount, operation } = req.body;
+
+  const userId = Number(rawUserId);
+  const amountText = typeof amount === 'string'
+    || typeof amount === 'number'
+      ? String(amount).trim()
+      : '';
+
+  const parsedAmount = Number(amountText);
+
+  // ==========================================
+  // 1. Validate request
+  // ==========================================
+
+  if (
+    !Number.isSafeInteger(userId) ||
+    userId <= 0 ||
+    !/^\d+(\.\d{1,2})?$/.test(amountText) ||
+    !Number.isFinite(parsedAmount) ||
+    parsedAmount <= 0 ||
+    !Number.isSafeInteger(Math.round(parsedAmount * 100)) ||
+    !['add', 'deduct'].includes(operation)
+  ) {
+    return res.status(400).send('Invalid input.');
+  }
+
+  const amountValue = parsedAmount.toFixed(2);
+
+  let conn = null;
+  let transactionStarted = false;
+
+  let telegramChatId = null;
+  let updatedBalance = 0;
+  let message = '';
+
+  try {
+
+    conn = await promisePool.getConnection();
+
+    await conn.beginTransaction();
+
+    transactionStarted = true;
+
+    // ==========================================
+    // 2. Lock customer balance
+    // ==========================================
+
+    const [[customer]] = await conn.query(
+      `SELECT id, balance, telegram_chat_id
+       FROM users
+       WHERE id = ?
+       FOR UPDATE`,
+      [userId]
+    );
+
+    if (!customer) {
+
+      await conn.rollback();
+      transactionStarted = false;
+
+      return res.status(404).send('User not found.');
     }
 
-    const sqlSelect = `SELECT balance FROM users WHERE id = ?`;
-    db.query(sqlSelect, [userId], (err, results) => {
-        if (err) return res.status(500).send("❌ DB error");
+    const currentBalance = Number(customer.balance || 0);
 
-        const currentBalance = parseFloat(results[0]?.balance || 0);
+    if (!Number.isFinite(currentBalance)) {
+      throw new Error('Invalid customer balance.');
+    }
 
-        let updatedBalance = currentBalance;
-        let message = '';
+    telegramChatId = customer.telegram_chat_id;
 
-        if (operation === 'add') {
-            updatedBalance += parsedAmount;
-            message = ` ✅ Your balance has been charged with an amount of ${parsedAmount.toFixed(2)}$  Successfully`;
-        } else if (operation === 'deduct') {
-            if (parsedAmount > currentBalance) {
-                return res.status(400).send("❌ Insufficient balance for deduction");
-            }
-            updatedBalance -= parsedAmount;
-            message = `⚠️ An amount has been deducted ${parsedAmount.toFixed(2)}$ from your balance`;
-        } else {
-            return res.status(400).send("❌ Unknown operation");
+    // ==========================================
+    // 3. Validate deduction
+    // ==========================================
+
+    if (
+      operation === 'deduct' &&
+      parsedAmount > currentBalance
+    ) {
+
+      await conn.rollback();
+      transactionStarted = false;
+
+      return res.status(400).send(
+        'Insufficient balance for deduction.'
+      );
+    }
+
+    // ==========================================
+    // 4. Update balance
+    // ==========================================
+
+    if (operation === 'add') {
+
+      await conn.query(
+        `UPDATE users
+         SET balance = COALESCE(balance, 0) + ?
+         WHERE id = ?`,
+        [amountValue, userId]
+      );
+
+      message =
+        `✅ Your balance has been charged with an amount of ` +
+        `${amountValue}$ successfully.`;
+
+    } else {
+
+      await conn.query(
+        `UPDATE users
+         SET balance = COALESCE(balance, 0) - ?
+         WHERE id = ?`,
+        [amountValue, userId]
+      );
+
+      message =
+        `⚠️ An amount of ${amountValue}$ ` +
+        `has been deducted from your balance.`;
+    }
+
+    // Read actual updated balance.
+
+    const [[freshUser]] = await conn.query(
+      `SELECT balance
+       FROM users
+       WHERE id = ?`,
+      [userId]
+    );
+
+    updatedBalance = Number(freshUser.balance);
+
+    if (!Number.isFinite(updatedBalance)) {
+      throw new Error('Invalid updated balance.');
+    }
+
+    await conn.commit();
+
+    transactionStarted = false;
+
+  } catch (error) {
+
+    if (conn && transactionStarted) {
+
+      try {
+        await conn.rollback();
+      } catch (rollbackError) {
+        console.error(
+          'Balance rollback failed:',
+          rollbackError.message
+        );
+      }
+    }
+
+    console.error(
+      'Admin balance update failed:',
+      error.message
+    );
+
+    return res.status(500).send(
+      'Unable to confirm balance update. Check current balance.'
+    );
+
+  } finally {
+
+    if (conn) {
+      conn.release();
+    }
+  }
+
+  // ==========================================
+  // 5. Website notification
+  // ==========================================
+
+  try {
+
+    await promisePool.query(
+      `INSERT INTO notifications
+       (user_id, message)
+       VALUES (?, ?)`,
+      [userId, message]
+    );
+
+  } catch (error) {
+
+    console.error(
+      'Balance notification failed:',
+      error.message
+    );
+  }
+
+  // ==========================================
+  // 6. Telegram notification - ADD only
+  // ==========================================
+
+  if (
+    operation === 'add' &&
+    telegramChatId &&
+    process.env.TELEGRAM_BOT_TOKEN
+  ) {
+
+    const telegramMessage =
+`<b>💳 تم شحن رصيدك بنجاح!</b>
+
+━━━━━━━━━━━━━━━
+
+💰 <b>المبلغ المضاف:</b> $${amountValue}
+
+💵 <b>رصيدك بعد الشحن:</b> $${updatedBalance.toFixed(2)}
+
+✅ <b>الحالة:</b> مكتمل
+
+━━━━━━━━━━━━━━━
+
+💙 شكراً لاستخدامك AK Cell
+🌐 https://akcell.store`;
+
+    Promise.resolve()
+      .then(() => sendTelegramMessage(
+        telegramChatId,
+        telegramMessage,
+        process.env.TELEGRAM_BOT_TOKEN,
+        {
+          parseMode: 'HTML',
+          timeoutMs: 10000
+        }
+      ))
+      .then(result => {
+
+        if (result === false) {
+          console.warn(
+            `Telegram balance notification failed for user #${userId}`
+          );
         }
 
-        const sqlUpdate = `UPDATE users SET balance = ? WHERE id = ?`;
-        db.query(sqlUpdate, [updatedBalance, userId], (err2) => {
-            if (err2) return res.status(500).send("❌ Failed to update balance");
+      })
+      .catch(error => {
 
-            // ✅ إضافة إشعار بعد تحديث الرصيد
-            const notifySql = `INSERT INTO notifications (user_id, message) VALUES (?, ?)`;
-            db.query(notifySql, [userId, message], (err3) => {
-                if (err3) {
-                    console.error("❌ Notification insert failed:", err3.message);
-                    // من الأفضل ما توقف الصفحة لو فشل الإشعار
-                }
-                return res.redirect('/admin');
-            });
-        });
-    });
+        console.error(
+          'Telegram balance notification failed:',
+          error.message
+        );
+      });
+  }
+
+  return res.redirect('/admin');
 });
 
 
