@@ -8164,11 +8164,78 @@ app.post('/admin/balance-requests/update/:id', checkAdmin, verifyAdminBalanceCsr
       }
     }
 
-    await conn.commit();
+   await conn.commit();
 
-    return res.redirect(
-      '/admin/balance-requests?success=1'
-    );
+// ==========================================
+// Telegram - Balance Request Approved
+// ==========================================
+
+if (
+  newStatus === 'approved' &&
+  process.env.TELEGRAM_BOT_TOKEN
+) {
+
+  Promise.resolve()
+    .then(async () => {
+
+      const [[customer]] = await promisePool.query(
+        `SELECT telegram_chat_id
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
+        [reqRow.user_id]
+      );
+
+      if (!customer?.telegram_chat_id) {
+        return;
+      }
+
+      const telegramMessage =
+`<b>💳 تمت الموافقة على طلب شحن رصيدك!</b>
+
+━━━━━━━━━━━━━━━
+
+🧾 <b>رقم الطلب:</b> #${requestId}
+
+✅ <b>الحالة:</b> تمت الموافقة
+
+يمكنك مراجعة رصيدك من خلال حسابك على الموقع.
+
+━━━━━━━━━━━━━━━
+
+💙 شكراً لاستخدامك AK Cell
+🌐 https://akcell.store`;
+
+      const result = await sendTelegramMessage(
+        customer.telegram_chat_id,
+        telegramMessage,
+        process.env.TELEGRAM_BOT_TOKEN,
+        {
+          parseMode: 'HTML',
+          timeoutMs: 10000
+        }
+      );
+
+      if (result === false) {
+        console.warn(
+          `Telegram approval notification failed #${requestId}`
+        );
+      }
+
+    })
+    .catch(error => {
+
+      console.error(
+        'Telegram balance approval notification failed:',
+        error.message
+      );
+
+    });
+}
+
+return res.redirect(
+  '/admin/balance-requests?success=1'
+);
 
   } catch (err) {
     if (conn) {
