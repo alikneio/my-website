@@ -11881,39 +11881,354 @@ app.post('/admin/users/delete/:id', checkAdmin, (req, res) => {
 });
 
 
+// ==========================================
+// ADMIN PASSWORD RESET - SECURITY
+// ==========================================
 
-app.get('/admin/users/reset-password/:id', checkAdmin, (req, res) => {
-  const sql = "SELECT id, username FROM users WHERE id = ?";
-  db.query(sql, [req.params.id], (err, results) => {
-    if (err || results.length === 0) return res.status(404).send("User not found.");
-    
-    const user = results[0];
-    res.render('admin-reset-password', { user: req.session.user, targetUser: user });
-  });
+const adminPasswordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+
+  skipSuccessfulRequests: true,
+
+  keyGenerator: (req) =>
+    `admin-password-reset:${req.session.user.id}`,
+
+  message: 'Too many failed attempts. Try again in 15 minutes.'
 });
 
 
+// ==========================================
+// GET - Reset Password Page
+// ==========================================
 
-// الراوت المسؤول عن حفظ الباسورد
-app.post('/admin/users/reset-password/:id', checkAdmin, async (req, res) => {
-  const userId = req.params.id; // ✅ هذا المفتاح هو اللي يخليك تعدل لأي مستخدم
-  const { newPassword } = req.body;
+app.get(
+  '/admin/users/reset-password/:id',
+  checkAdmin,
+  async (req, res) => {
 
-  const bcrypt = require('bcrypt');
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
+    res.set('Cache-Control', 'no-store');
 
-  const sql = "UPDATE users SET password = ? WHERE id = ?";
-  db.query(sql, [hashedPassword, userId], (err) => {
-    if (err) {
-      console.error("❌ Error resetting password:", err.message);
-      return res.status(500).send("Failed to reset password.");
+    const userId = Number(req.params.id);
+    const adminId = Number(req.session.user.id);
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return res.status(400).send('Invalid user ID.');
     }
 
-    console.log("✅ Password updated for user ID:", userId); // ← تأكيد في الكونسول
-    res.redirect('/admin/users');
-  });
-});
+    try {
 
+      // Verify current administrator privileges.
+      const [[admin]] = await promisePool.query(
+        `SELECT id, role
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
+        [adminId]
+      );
+
+      if (!admin || admin.role !== 'admin') {
+        return res.status(403).send('Access denied.');
+      }
+
+      const [[targetUser]] = await promisePool.query(
+        `SELECT id, username, role
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
+        [userId]
+      );
+
+      if (!targetUser) {
+        return res.status(404).send('User not found.');
+      }
+
+      // Prevent resetting another administrator.
+      if (
+        targetUser.role === 'admin' &&
+        Number(targetUser.id) !== adminId
+      ) {
+        return res.status(403).send(
+          'You cannot reset another administrator password.'
+        );
+      }
+
+      // Generate a security token.
+      if (!req.session.adminPasswordResetCsrf) {
+        req.session.adminPasswordResetCsrf =
+          crypto.randomBytes(32).toString('hex');
+      }
+
+      return res.render('admin-reset-password', {
+        user: req.session.user,
+        targetUser,
+        csrfToken: req.session.adminPasswordResetCsrf
+      });
+
+    } catch (error) {
+
+      console.error(
+        'Admin password reset page failed:',
+        error.code || 'UNKNOWN_ERROR'
+      );
+
+      return res.status(500).send(
+        'Unable to load password reset page.'
+      );
+    }
+  }
+);
+
+
+// ==========================================
+// POST - Secure Password Reset
+// ==========================================
+
+app.post(
+  '/admin/users/reset-password/:id',
+  checkAdmin,
+  adminPasswordResetLimiter,
+  async (req, res) => {
+
+    res.set('Cache-Control', 'no-store');
+
+    const userId = Number(req.params.id);
+    const adminId = Number(req.session.user.id);
+
+    const {
+      newPassword,
+      confirmPassword,
+      adminPassword,
+      _csrf
+    } = req.body || {};
+
+    // ==========================================
+    // 1. Validate User ID
+    // ==========================================
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return res.status(400).send('Invalid user ID.');
+    }
+
+    // ==========================================
+    // 2. Validate CSRF Token
+    // ==========================================
+
+    const expectedToken =
+      req.session.adminPasswordResetCsrf;
+
+    if (
+      typeof expectedToken !== 'string' ||
+      typeof _csrf !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(expectedToken) ||
+      !/^[a-f0-9]{64}$/.test(_csrf)
+    ) {
+      return res.status(403).send(
+        'Invalid security token. Refresh the page.'
+      );
+    }
+
+    const validToken = crypto.timingSafeEqual(
+      Buffer.from(expectedToken, 'hex'),
+      Buffer.from(_csrf, 'hex')
+    );
+
+    if (!validToken) {
+      return res.status(403).send(
+        'Invalid security token. Refresh the page.'
+      );
+    }
+
+    // ==========================================
+    // 3. Validate Passwords
+    // ==========================================
+
+    if (
+      typeof newPassword !== 'string' ||
+      typeof confirmPassword !== 'string' ||
+      typeof adminPassword !== 'string'
+    ) {
+      return res.status(400).send(
+        'Invalid password information.'
+      );
+    }
+
+    if (
+      newPassword.length < 8 ||
+      Buffer.byteLength(newPassword, 'utf8') > 72 ||
+      !/[A-Z]/.test(newPassword) ||
+      !/\d/.test(newPassword)
+    ) {
+      return res.status(400).send(
+        'Password must contain at least 8 characters, ' +
+        'one uppercase letter and one number, ' +
+        'with a maximum of 72 bytes.'
+      );
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).send(
+        'New passwords do not match.'
+      );
+    }
+
+    if (
+      adminPassword.length === 0 ||
+      adminPassword.length > 128
+    ) {
+      return res.status(400).send(
+        'Invalid administrator password.'
+      );
+    }
+
+    try {
+
+      // ==========================================
+      // 4. Verify Administrator
+      // ==========================================
+
+      const [[admin]] = await promisePool.query(
+        `SELECT id, role, password
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
+        [adminId]
+      );
+
+      if (!admin || admin.role !== 'admin') {
+        return res.status(403).send('Access denied.');
+      }
+
+      // Re-authenticate the administrator.
+      const validAdminPassword = await bcrypt.compare(
+        adminPassword,
+        admin.password
+      );
+
+      if (!validAdminPassword) {
+
+        console.warn(
+          `Admin password reset denied: admin #${adminId}`
+        );
+
+        return res.status(403).send(
+          'Incorrect administrator password.'
+        );
+      }
+
+      // ==========================================
+      // 5. Verify Target Account
+      // ==========================================
+
+      const [[targetUser]] = await promisePool.query(
+        `SELECT id, role
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
+        [userId]
+      );
+
+      if (!targetUser) {
+        return res.status(404).send('User not found.');
+      }
+
+      if (
+        targetUser.role === 'admin' &&
+        Number(targetUser.id) !== adminId
+      ) {
+        return res.status(403).send(
+          'Cannot reset another administrator password.'
+        );
+      }
+
+      // ==========================================
+      // 6. Hash and Update Password
+      // ==========================================
+
+      const hashedPassword = await bcrypt.hash(
+        newPassword,
+        12
+      );
+
+      const [result] = await promisePool.query(
+        `UPDATE users AS target
+         JOIN users AS actor
+           ON actor.id = ?
+          AND actor.role = 'admin'
+          AND BINARY actor.password = BINARY ?
+         SET target.password = ?
+         WHERE target.id = ?
+           AND (
+             target.id = actor.id
+             OR COALESCE(target.role, '') <> 'admin'
+           )`,
+        [
+          adminId,
+          admin.password,
+          hashedPassword,
+          userId
+        ]
+      );
+
+      if (result.affectedRows !== 1) {
+        return res.status(409).send(
+          'Password reset could not be completed.'
+        );
+      }
+
+      // ==========================================
+      // 7. Security Logging
+      // ==========================================
+
+      console.log(JSON.stringify({
+        event: 'ADMIN_PASSWORD_RESET',
+        adminId,
+        targetUserId: userId,
+        timestamp: new Date().toISOString()
+      }));
+
+      // Rotate CSRF token after successful operation.
+      req.session.adminPasswordResetCsrf =
+        crypto.randomBytes(32).toString('hex');
+
+      // If the administrator changed their own password,
+      // destroy the current session.
+      if (userId === adminId) {
+
+        return req.session.destroy((error) => {
+
+          if (error) {
+            console.error(
+              'Session destruction failed.'
+            );
+
+            return res.status(500).send(
+              'Password changed. Please log out immediately.'
+            );
+          }
+
+          return res.redirect(303, '/login');
+        });
+      }
+
+      return res.redirect(303, '/admin/users');
+
+    } catch (error) {
+
+      console.error(
+        'Admin password reset failed:',
+        error.code || 'UNKNOWN_ERROR'
+      );
+
+      return res.status(500).send(
+        'Failed to reset password.'
+      );
+    }
+  }
+);
 
 
 
