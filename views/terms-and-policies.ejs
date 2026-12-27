@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Terms & Policies | AK Cell</title>
+
+  <meta name="description"
+        content="Read AK Cell's terms of service, warranty, refund and privacy policies.">
+
+  <link rel="stylesheet" href="/css/bootstrap.css">
+  <link rel="stylesheet" href="/css/custom.css">
+  <link rel="stylesheet" href="/css/bootstrap-icons/font/bootstrap-icons.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+
+  <style>
+    .ak-legal {
+      font-family: 'Cairo', sans-serif;
+      color: #172133;
+      background: #f4f6fa;
+      padding: 35px 0 60px;
+      line-height: 1.9;
+    }
+
+    .legal-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px 32px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(135deg, #101b2e, #173b65);
+      margin-bottom: 28px;
+    }
+
+    .legal-hero h1 {
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin-bottom: 12px;
+    }
+
+    .legal-hero p {
+      color: #dbeafe;
+      max-width: 700px;
+      margin-bottom: 0;
+    }
+
+    .legal-hero-icon {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 16px;
+      font-size: 1.7rem;
+      color: #7dd3fc;
+      margin-bottom: 18px;
+    }
+
+    .legal-updated {
+      margin-top: 16px;
+      font-size: .78rem;
+      color: #cbd5e1;
+    }
+
+    .legal-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .legal-nav {
+      position: sticky;
+      top: 20px;
+      padding: 22px 15px;
+      border: 1px solid #e1e7ef;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(15,23,42,.04);
+    }
+
+    .legal-nav-title {
+      margin: 0 10px 14px;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .legal-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 3px;
+      text-decoration: none;
+      color: #334155;
+      border-radius: 10px;
+      font-size: .8rem;
+      font-weight: 600;
+      transition: .18s ease;
+    }
+
+    .legal-nav a i {
+      color: #0d6efd;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .legal-nav a:hover,
+    .legal-nav a:focus-visible {
+      background: #edf4ff;
+      color: #0d6efd;
+    }
+
+    .legal-section {
+      background: #fff;
+      border: 1px solid #e1e7ef;
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 18px rgba(15,23,42,.035);
+      scroll-margin-top: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    .legal-section-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+
+    .legal-section-icon {
+      width: 43px;
+      height: 43px;
+      flex: 0 0 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #edf4ff;
+      color: #0d6efd;
+      font-size: 1.15rem;
+    }
+
+    .legal-section h2 {
+      color: #172133;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .legal-section p,
+    .legal-section li {
+      font-size: .91rem;
+      color: #475569;
+    }
+
+    .legal-section p:last-child,
+    .legal-section ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal-section li {
+      padding-bottom: 7px;
+    }
+
+    .legal-section ul {
+      padding-left: 22px;
+    }
+
+    .legal-section strong {
+      color: #172133;
+    }
+
+    .legal-notice {
+      padding: 17px;
+      margin-top: 18px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-left: 4px solid #0d6efd;
+      border-radius: 12px;
+      color: #1e40af;
+      font-size: .85rem;
+    }
+
+    .legal-contact {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .legal-contact a {
+      overflow-wrap: anywhere;
+    }
+
+    .legal-contact .btn {
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+
+    @media (max-width: 991.98px) {
+      .legal-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .legal-nav {
+        position: static;
+      }
+
+      .legal-nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 576px) {
+      .ak-legal {
+        padding: 20px 0 35px;
+      }
+
+      .legal-hero {
+        padding: 28px 20px;
+        border-radius: 16px;
+      }
+
+      .legal-section {
+        padding: 20px 17px;
+        border-radius: 14px;
+      }
+
+      .legal-section h2 {
+        font-size: 1.05rem;
+      }
+
+      .legal-nav-links {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <%- include('partials/header') %>
+
+  <main class="ak-legal">
+    <div class="container">
+
+      <!-- Page Heading -->
+      <header class="legal-hero">
+
+        <div class="legal-hero-icon">
+          <i class="bi bi-shield-check"></i>
+        </div>
+
+        <h1>Terms & Policies</h1>
+
+        <p>
+          Learn about our terms of service, digital purchases,
+          warranty coverage, refund procedures and how we
+          handle your personal information.
+        </p>
+
+        <% if (typeof policyUpdatedAt !== 'undefined' && policyUpdatedAt) { %>
+          <div class="legal-updated">
+            Last updated: <%= policyUpdatedAt %>
+          </div>
+        <% } %>
+
+      </header>
+
+      <div class="legal-layout">
+
+        <!-- Navigation -->
+        <aside class="legal-nav">
+
+          <h2 class="legal-nav-title">On this page</h2>
+
+          <nav class="legal-nav-links" aria-label="Policy sections">
+
+            <a href="#general">
+              <i class="bi bi-file-earmark-text"></i>
+              General Terms
+            </a>
+
+            <a href="#account">
+              <i class="bi bi-person-circle"></i>
+              Account Responsibilities
+            </a>
+
+            <a href="#payments">
+              <i class="bi bi-wallet2"></i>
+              Wallet & Payments
+            </a>
+
+            <a href="#delivery">
+              <i class="bi bi-bag-check"></i>
+              Orders & Delivery
+            </a>
+
+            <a href="#warranty">
+              <i class="bi bi-shield-check"></i>
+              Warranty & Replacement
+            </a>
+
+            <a href="#refunds">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              Refunds & Cancellation
+            </a>
+
+            <a href="#collection">
+              <i class="bi bi-database"></i>
+              Information We Collect
+            </a>
+
+            <a href="#sharing">
+              <i class="bi bi-diagram-3"></i>
+              Information Use & Sharing
+            </a>
+
+            <a href="#security">
+              <i class="bi bi-lock"></i>
+              Security & Cookies
+            </a>
+
+            <a href="#privacy">
+              <i class="bi bi-person-lock"></i>
+              Privacy Rights
+            </a>
+
+            <a href="#api">
+              <i class="bi bi-code-slash"></i>
+              Developer API
+            </a>
+
+            <a href="#contact">
+              <i class="bi bi-headset"></i>
+              Updates & Contact
+            </a>
+
+          </nav>
+        </aside>
+
+        <!-- Policy Content -->
+        <div class="legal-content">
+
+          <!-- General Terms -->
+          <section class="legal-section" id="general">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-file-earmark-text"></i>
+              </span>
+              <h2>General Terms of Service</h2>
+            </div>
+
+            <p>
+              Welcome to AK Cell. We provide digital products
+              and services, including subscriptions, gift cards,
+              software, gaming services and telecommunications
+              products.
+            </p>
+
+            <p>
+              These terms apply to the use of our website,
+              customer accounts, purchases and authorized
+              developer services.
+            </p>
+
+            <p>
+              Customers must use our services lawfully and
+              comply with the applicable product instructions
+              and service restrictions.
+            </p>
+
+            <p>
+              Nothing in these policies overrides any mandatory
+              consumer rights provided by applicable law.
+            </p>
+
+          </section>
+
+          <!-- Account -->
+          <section class="legal-section" id="account">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-person-circle"></i>
+              </span>
+              <h2>Account & User Responsibilities</h2>
+            </div>
+
+            <p>Customers are responsible for:</p>
+
+            <ul>
+              <li>Providing accurate account and order information.</li>
+              <li>Keeping their AK Cell login credentials secure.</li>
+              <li>Reviewing order details before submitting a purchase.</li>
+              <li>Following the instructions provided with delivered products.</li>
+              <li>Reporting unauthorized account activity to our support team.</li>
+            </ul>
+
+            <p>
+              AK Cell may restrict access to accounts involved
+              in fraud, unauthorized activity, abuse or violations
+              of applicable service terms.
+            </p>
+
+          </section>
+
+          <!-- Payments -->
+          <section class="legal-section" id="payments">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-wallet2"></i>
+              </span>
+              <h2>Wallet Balance & Payments</h2>
+            </div>
+
+            <p>
+              Customers may add funds to their AK Cell wallet
+              using the payment methods available on our platform.
+            </p>
+
+            <ul>
+              <li>
+                Payment requests may require confirmation
+                before funds are credited.
+              </li>
+
+              <li>
+                Customers must submit accurate payment information
+                and valid payment evidence when requested.
+              </li>
+
+              <li>
+                Unused wallet balance may be refunded
+                subject to review and approval by AK Cell management.
+              </li>
+
+              <li>
+                Refund arrangements are reviewed individually
+                according to the circumstances and applicable law.
+              </li>
+            </ul>
+
+            <p>
+              Product prices and currency conversion rates
+              may change for future purchases.
+            </p>
+
+          </section>
+
+          <!-- Orders -->
+          <section class="legal-section" id="delivery">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-bag-check"></i>
+              </span>
+              <h2>Orders & Digital Delivery</h2>
+            </div>
+
+            <p>
+              AK Cell offers both manually processed and
+              automatically fulfilled digital products.
+            </p>
+
+            <ul>
+              <li>
+                Manual order processing times depend on
+                product availability and supplier processing.
+              </li>
+
+              <li>
+                Customers must provide the correct email,
+                phone number, account identifier or other
+                information required for their selected product.
+              </li>
+
+              <li>
+                Delivered information and order updates
+                may be available through the My Orders section
+                or linked notification services.
+              </li>
+
+              <li>
+                Orders that cannot be fulfilled may be
+                rejected and the applicable amount refunded.
+              </li>
+            </ul>
+
+            <p>
+              Customers should contact support if an order
+              remains pending or if the delivered information
+              requires assistance.
+            </p>
+
+          </section>
+
+          <!-- Warranty -->
+          <section class="legal-section" id="warranty">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-shield-check"></i>
+              </span>
+              <h2>Warranty & Replacement Policy</h2>
+            </div>
+
+            <p>
+              Warranty coverage depends on the purchased
+              product and the warranty conditions communicated
+              at the time of purchase.
+            </p>
+
+            <ul>
+              <li>
+                The warranty period begins on the date
+                the order is delivered.
+              </li>
+
+              <li>
+                If an account stops working due to a covered
+                issue during its warranty period,
+                replacement is the preferred solution.
+              </li>
+
+              <li>
+                If a replacement cannot be provided,
+                compensation will be assessed based on
+                the remaining original warranty period.
+              </li>
+
+              <li>
+                The compensation method will be determined
+                according to the individual case.
+              </li>
+
+              <li>
+                A replacement account continues the remaining
+                original warranty period and does not initiate
+                a new full warranty period.
+              </li>
+
+              <li>
+                Warranty coverage may become invalid if
+                a proven violation of the supplied usage
+                instructions caused the reported problem.
+              </li>
+            </ul>
+
+            <div class="legal-notice">
+              <i class="bi bi-info-circle me-1"></i>
+              Warranty requests must be submitted through
+              our official WhatsApp support channel.
+              Please include your order number and relevant
+              details about the issue.
+            </div>
+
+          </section>
+
+          <!-- Refunds -->
+          <section class="legal-section" id="refunds">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </span>
+              <h2>Refund & Cancellation Policy</h2>
+            </div>
+
+            <p>
+              Due to the nature of digital products,
+              successfully delivered orders are generally
+              not eligible for cancellation or refund,
+              except where a covered defect exists or
+              applicable law provides otherwise.
+            </p>
+
+            <p>
+              Eligible warranty cases are handled according
+              to our replacement and compensation policy.
+            </p>
+
+            <p>
+              Refund requests, including unused wallet
+              funds, are reviewed based on the specific
+              transaction, delivery status and circumstances.
+            </p>
+
+          </section>
+
+          <!-- Privacy Collection -->
+          <section class="legal-section" id="collection">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-database"></i>
+              </span>
+              <h2>Information We Collect</h2>
+            </div>
+
+            <p>
+              Depending on the services you use,
+              AK Cell may collect and process:
+            </p>
+
+            <ul>
+              <li>
+                <strong>Account information:</strong>
+                username, email address, phone number and
+                account identifiers, where provided.
+              </li>
+
+              <li>
+                <strong>Order information:</strong>
+                purchased products, order history, order status
+                and information required for fulfillment.
+              </li>
+
+              <li>
+                <strong>Payment information:</strong>
+                payment amounts, currencies, transaction records
+                and submitted payment receipts.
+              </li>
+
+              <li>
+                <strong>Technical information:</strong>
+                IP addresses, session information and
+                security-related activity.
+              </li>
+
+              <li>
+                <strong>Support information:</strong>
+                messages, screenshots and details voluntarily
+                provided when requesting assistance.
+              </li>
+
+              <li>
+                <strong>Notification information:</strong>
+                Telegram chat identifiers if customers link
+                their accounts to notification services.
+              </li>
+
+              <li>
+                <strong>Developer information:</strong>
+                API key identifiers, API account activity
+                and relevant request records.
+              </li>
+            </ul>
+
+            <p>
+              Certain products may require third-party
+              account details for fulfillment. These may
+              be stored as part of the order information
+              and accessed by personnel involved in delivery.
+            </p>
+
+          </section>
+
+          <!-- Information Sharing -->
+          <section class="legal-section" id="sharing">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-diagram-3"></i>
+              </span>
+              <h2>How We Use & Share Information</h2>
+            </div>
+
+            <p>
+              Customer information may be used for the
+              following purposes:
+            </p>
+
+            <ul>
+              <li>Managing customer accounts and authentication.</li>
+              <li>Processing payments and digital purchases.</li>
+              <li>Delivering products and managing warranty requests.</li>
+              <li>Providing customer support and notifications.</li>
+              <li>Preventing fraud and unauthorized access.</li>
+              <li>Maintaining website functionality and reliability.</li>
+              <li>Meeting applicable legal and financial obligations.</li>
+            </ul>
+
+            <p>
+              Information shared with suppliers is limited
+              to the information necessary to fulfill
+              the relevant order.
+            </p>
+
+            <p>
+              Information may also be processed by hosting,
+              security, payment, communication and notification
+              service providers supporting our operations.
+              Some providers may operate outside Lebanon.
+            </p>
+
+            <p>
+              Information may be disclosed when required
+              by applicable law.
+            </p>
+
+          </section>
+
+          <!-- Security -->
+          <section class="legal-section" id="security">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-lock"></i>
+              </span>
+              <h2>Data Security & Cookies</h2>
+            </div>
+
+            <p>
+              AK Cell uses security measures designed to
+              protect customer accounts and transactions,
+              including password hashing, authentication
+              controls and request validation.
+            </p>
+
+            <p>
+              Our website uses session cookies to maintain
+              login sessions and essential website functions.
+              Third-party security services may also process
+              technical information.
+            </p>
+
+            <p>
+              Information transmitted through external
+              communication services is also subject
+              to their respective privacy practices.
+              Uploaded payment receipt links may be accessible
+              to anyone who possesses the link.
+            </p>
+
+            <p>
+              No online platform can guarantee
+              absolute security.
+            </p>
+
+            <div class="legal-notice">
+              <i class="bi bi-shield-exclamation me-1"></i>
+              Never share your AK Cell account password,
+              secret API key or login verification codes
+              with anyone, including customer support.
+            </div>
+
+          </section>
+
+          <!-- Privacy Rights -->
+          <section class="legal-section" id="privacy">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-person-lock"></i>
+              </span>
+              <h2>Your Privacy Rights</h2>
+            </div>
+
+            <p>
+              Customers may contact AK Cell support to request
+              access to their personal information, correction
+              of inaccurate details or deletion of their account
+              and associated personal information.
+            </p>
+
+            <p>
+              Ownership verification may be required
+              before processing privacy-related requests.
+            </p>
+
+            <p>
+              Certain transaction, financial and security
+              records may be retained where necessary
+              for legal obligations, accounting,
+              fraud prevention or dispute resolution.
+            </p>
+
+          </section>
+
+          <!-- Developer API -->
+          <section class="legal-section" id="api">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-code-slash"></i>
+              </span>
+              <h2>Developer API Terms</h2>
+            </div>
+
+            <p>
+              AK Cell provides API access to authorized
+              customers and business partners.
+            </p>
+
+            <ul>
+              <li>
+                API access requires authorization
+                from AK Cell management.
+              </li>
+
+              <li>
+                API keys must be stored securely
+                and must not be publicly disclosed.
+              </li>
+
+              <li>
+                Developers must comply with documented
+                endpoints, usage restrictions and rate limits.
+              </li>
+
+              <li>
+                Product availability and prices may change
+                for future API purchases.
+              </li>
+
+              <li>
+                Orders submitted through the API are
+                subject to the applicable delivery,
+                warranty and refund policies.
+              </li>
+
+              <li>
+                API access may be restricted or revoked
+                in cases of abuse, unauthorized usage
+                or security concerns.
+              </li>
+            </ul>
+
+            <p>
+              Developers are responsible for protecting
+              their integrations and the customer
+              information they process.
+            </p>
+
+          </section>
+
+          <!-- Contact -->
+          <section class="legal-section" id="contact">
+
+            <div class="legal-section-header">
+              <span class="legal-section-icon">
+                <i class="bi bi-headset"></i>
+              </span>
+              <h2>Policy Updates & Contact Us</h2>
+            </div>
+
+            <p>
+              These terms and policies may be updated
+              as our services, operational practices
+              and applicable requirements evolve.
+            </p>
+
+            <p>
+              The latest published version will remain
+              available on this page. Updates do not
+              remove mandatory consumer rights or
+              existing warranty commitments.
+            </p>
+
+            <p>
+              For assistance with orders, warranty requests,
+              refunds or privacy-related concerns,
+              please contact AK Cell Customer Support.
+            </p>
+
+            <div class="legal-contact">
+
+              <h3 class="h6 fw-bold mb-3">
+                AK Cell Customer Support
+              </h3>
+
+              <p class="mb-2">
+                <i class="bi bi-whatsapp text-success me-2"></i>
+                <strong>WhatsApp:</strong>
+                +961 81 286 982
+              </p>
+
+              <p class="mb-3">
+                <i class="bi bi-globe me-2"></i>
+                <strong>Website:</strong>
+                <a href="https://akcell.store">
+                  akcell.store
+                </a>
+              </p>
+
+              <a href="https://wa.me/96181286982"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="btn btn-success">
+
+                <i class="bi bi-whatsapp me-2"></i>
+                Contact Support
+
+              </a>
+
+            </div>
+
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="/main.js"></script>
+
+</body>
+</html>

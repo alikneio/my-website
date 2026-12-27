@@ -4779,6 +4779,15 @@ app.post("/telegram/webhook", express.json(), (req, res) => {
 // --- صفحات الفئات الرئيسية (ثابتة) ---
 
 
+// Terms & Policies - Public Page
+app.get('/terms-and-policies', (req, res) => {
+  res.render('terms-and-policies', {
+    user: req.session.user || null,
+    policyUpdatedAt: 'December 27, 2026'
+  });
+});
+
+
 app.get('/login', (req, res) => {
   res.render('login', { query: req.query });
 });
